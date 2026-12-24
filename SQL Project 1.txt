@@ -1,0 +1,84 @@
+create database meesho;
+
+use meesho;
+
+-- TASK 1: CREATE TABLE MEESHO_CUSTOMERS
+CREATE TABLE meesho_customers (
+  customer_id INT,
+  customer_name VARCHAR(50),
+  total_orders INT,
+  total_spent DECIMAL(10,2),
+  last_order_days_ago INT,
+  preferred_payment VARCHAR(20)
+);
+
+select * from meesho_customers;
+
+-- TASK 2: INSERT DATA IN MEESHO_CUSTOMERS
+INSERT INTO meesho_customers VALUES
+(101, 'Aarti Sharma', 15, 4500.00, 5, 'COD'),
+(102, 'Rahul Verma', 2, 450.00, 45, 'UPI'),
+(103, 'Pooja Patel', 28, 12500.00, 2, 'Wallet'),
+(104, 'Amit Singh', 0, 0.00, 120, 'None'),
+(105, 'Neha Gupta', 6, 1800.00, 15, 'COD'),
+(106, 'Vikram Sai', 1, 150.00, 95, 'UPI');
+
+select * from meesho_customers;
+
+-- EXERCISE 1: CUSTOMER SEGMENTATION
+-- total_orders > 20 = VIP, 5 to 20 = Regular, 1 to 4 = New, else Inactive/Guest
+-- Show customer_name, total_orders, customer_segment
+SELECT customer_name, total_orders,
+CASE
+  WHEN total_orders > 20 THEN 'VIP Customer'
+  WHEN total_orders BETWEEN 5 AND 20 THEN 'Regular Customer'
+  WHEN total_orders BETWEEN 1 AND 4 THEN 'New Customer'
+  ELSE 'Inactive/Guest'
+END AS customer_segment
+FROM meesho_customers;
+
+-- EXERCISE 2: CUSTOMER RETENTION & CHURN RISK
+-- last_order > 90 days = High Churn Risk
+-- 30 to 90 days = Needs Attention
+-- 30 days or less = Active & Safe
+-- Show customer_name, last_order_days_ago, retention_status
+SELECT customer_name, last_order_days_ago,
+CASE
+  WHEN last_order_days_ago > 90 THEN 'High Churn Risk'
+  WHEN last_order_days_ago BETWEEN 30 AND 90 THEN 'Needs Attention'
+  ELSE 'Active & Safe'
+END AS retention_status
+FROM meesho_customers;
+
+-- EXERCISE 3: DELIVERY FEE WAIVER LOGIC (COD vs Online)
+-- preferred_payment = COD AND total_spent < 2000 = 50 COD Fee
+-- else = FREE
+-- Show customer_name, preferred_payment, total_spent, delivery_charge
+SELECT customer_name, preferred_payment, total_spent,
+CASE
+  WHEN preferred_payment = 'COD' AND total_spent < 2000 THEN '50 COD Fee'
+  ELSE 'FREE'
+END AS delivery_charge
+FROM meesho_customers;
+
+-- EXERCISE 2 SOLUTION
+SELECT
+  customer_name,
+  last_order_days_ago,
+  CASE
+    WHEN last_order_days_ago > 90 THEN 'High Churn Risk'
+    WHEN last_order_days_ago BETWEEN 30 AND 90 THEN 'Needs Attention'
+    ELSE 'Active & Safe'
+  END AS retention_status
+FROM meesho_customers;
+
+-- EXERCISE 3 SOLUTION
+SELECT
+  customer_name,
+  preferred_payment,
+  total_spent,
+  CASE
+    WHEN preferred_payment = 'COD' AND total_spent < 2000.00 THEN 'Rs 50 COD Fee'
+    ELSE 'FREE'
+  END AS delivery_charge
+FROM meesho_customers;
